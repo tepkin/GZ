@@ -1,0 +1,18 @@
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const ic = (n, st = '') => '<svg class="ic" ' + st + '><use href="#i-' + n + '"/></svg>';
+export const pad = n => String(n).padStart(2, '0');
+export const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+export const fmt = s => { if (!s) return ''; const p = String(s).slice(0, 10).split('-'); return p.length === 3 ? p.reverse().join('.') : s; };
+export const parseRu = s => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(s || '').trim()); if (!m) return null; const d = new Date(+m[3], +m[2] - 1, +m[1]); return (d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 && d.getFullYear() === +m[3]) ? iso(d) : null; };
+export const today = () => new Date();
+export const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+export const qOf = d => Math.floor(d.getMonth() / 3) + 1;
+export const qBounds = (y, q) => [new Date(y, (q - 1) * 3, 1), new Date(y, q * 3, 0)];
+export const curQBounds = () => qBounds(today().getFullYear(), qOf(today()));
+export const quartersInRange = (a, b) => { const out = []; let y = a.getFullYear(), q = qOf(a); const ly = b.getFullYear(), lq = qOf(b); while (y < ly || (y === ly && q <= lq)) { out.push([y, q]); q++; if (q > 4) { q = 1; y++; } } return out; };
+export const fmtTrans = t => { if (!t) return '—'; const [d, tm] = String(t).split('T'); return fmt(d) + ' ' + (tm || ''); };
+export const clock = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+export const JIRA = 'https://itpm.mos.ru/browse/';
+export const POKS = ['Показатель 1', 'Показатель 2'];

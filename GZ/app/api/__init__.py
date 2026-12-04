@@ -1,0 +1,1 @@
+"""Слой API: HTTP-контракт /api/v1 (FastAPI)."""
