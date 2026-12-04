@@ -14,7 +14,8 @@ router = APIRouter(tags=['tasks'])
 
 @router.get('/managements', response_model=list[ManagementOut])
 def managements():
-    return [ManagementOut(code=m.code, name=m.name, sort_order=m.sort_order)
+    return [ManagementOut(code=m.code, name=m.name, table=m.table_name,
+                          sort_order=m.sort_order)
             for m in list_managements()]
 
 

@@ -21,6 +21,7 @@ class MeOut(BaseModel):
 class ManagementOut(BaseModel):
     code: str
     name: str
+    table: str
     sort_order: int
 
 
