@@ -3,6 +3,7 @@
 Пути резолвятся от APP_ROOT (каталог исполняемого файла при сборке exe/sh
 или каталог репозитория при запуске из исходников). Молчаливых откатов нет:
 любая проблема конфига пишется в лог явным предупреждением.
+legacy config.json мог сохраняться в cp1251 - читаем обе кодировки.
 """
 from __future__ import annotations
 
@@ -40,6 +41,18 @@ class Settings:
         return self.root / 'backups'
 
 
+def _read_config_dict(cfg: Path) -> dict:
+    """JSON из файла в utf-8 или cp1251 (legacy); иначе исключение."""
+    raw = cfg.read_bytes()
+    last: Exception | None = None
+    for enc in ('utf-8', 'cp1251'):
+        try:
+            return json.loads(raw.decode(enc))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            last = exc
+    raise ValueError(f'config.json: нечитаемый формат ({last})')
+
+
 def load_settings(root: Path | None = None) -> Settings:
     """Читает config.json рядом с APP_ROOT; при любой проблеме - явный warning в лог."""
     root = root or app_root()
@@ -47,7 +60,7 @@ def load_settings(root: Path | None = None) -> Settings:
     cfg = root / 'config.json'
     if cfg.is_file():
         try:
-            data = json.loads(cfg.read_text(encoding='utf-8'))
+            data = _read_config_dict(cfg)
             p = Path(data.get('db_path') or '')
             if p.is_file():
                 db = p

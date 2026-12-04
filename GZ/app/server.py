@@ -1,21 +1,36 @@
-"""Точка входа нового бэкенда: FastAPI + раздача статики фронта.
+"""Точка входа нового бэкенда: FastAPI + раздача статики.
 
-Запуск: python -m app.server   (порт 8000; монолит NiceGUI живёт на 50000 до переключения).
-Отладка связи бек<->фронт: Swagger UI на http://localhost:8000/docs
+Запуск:
+    python -m app.server     # из корня продукта (ROOT)
+    python app/server.py     # работает после вставки ROOT в sys.path (ниже)
+Порт 8000; Swagger для отладки: /docs.
 """
 from __future__ import annotations
 
 import sys
+from pathlib import Path
+
+# Прямой запуск файла (python app/server.py, будущий exe): ROOT в sys.path,
+# иначе пакет app невидим. Для `python -m app.server` вставка безвредна.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 if sys.platform == 'win32':
     import asyncio
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
+import mimetypes
 from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+
+# Реестр Windows может отдавать .js/.woff2 с неверным MIME:
+# модульные скрипты блокируются строгим проверком браузера. Форсируем верные типы.
+mimetypes.add_type('text/javascript', '.js')
+mimetypes.add_type('text/javascript', '.mjs')
+mimetypes.add_type('text/css', '.css')
+mimetypes.add_type('font/woff2', '.woff2')
 
 from app.api.routers import admin, auth, dashboard, export, journal, plans, tasks
 from app.config import static_dir
